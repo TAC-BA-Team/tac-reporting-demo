@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAC Reporting Platform | Demo</title>
+<style>
+:root{font-family:Inter,Segoe UI,sans-serif;color:#15283b;background:#f1f5f7;line-height:1.5;--nav:#142c40;--accent:#096958;--border:#dbe5e9}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #dc8818;outline-offset:3px}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#fff;padding:26px 16px}.brand{display:flex;align-items:center;gap:12px;margin:0 8px 36px;font-weight:650}.mark{display:grid;place-items:center;background:#d8f2e8;color:#124d42;width:42px;height:42px;border-radius:10px;font-size:14px}.nav{display:grid;gap:5px}.nav button{background:none;border:0;color:#c9d7e2;text-align:left;border-radius:8px;padding:11px 13px}.nav button:hover,.nav button[aria-current=page]{color:white;background:#29485e}.workspace{min-width:0}.top{background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px clamp(20px,4vw,54px)}.top strong{font-size:15px}.tag{font-size:12px;font-weight:700;color:#6a440c;background:#fff1d9;border-radius:5px;padding:4px 8px;white-space:nowrap}.main{max-width:1220px;margin:auto;padding:36px clamp(20px,4vw,54px)}h1{font-size:clamp(29px,4vw,42px);letter-spacing:-.035em;line-height:1.12;margin:0 0 9px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0}.sub,.meta{color:#506476}.sub{margin:0 0 24px}.meta{font-size:14px}.tiles,.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}.tile,.module,.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}.tile strong{display:block;font-size:30px;font-weight:650}.module{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.module p{margin:0 0 8px;flex:1}.panel{margin-bottom:18px}.panel-title,.run-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.panel-title h2{margin:0}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;min-width:510px;margin-top:12px}th,td{padding:12px 8px;border-bottom:1px solid #e5edf0}th{font-size:13px;color:#506476}tr:last-child td{border-bottom:0}.primary,.secondary{border:1px solid var(--accent);border-radius:7px;padding:7px 12px;font-weight:650;font-size:14px}.primary{background:var(--accent);color:#fff}.secondary{background:#fff;color:var(--accent)}.primary:hover,.secondary:hover{filter:brightness(.94)}.status{display:inline-block;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:650;white-space:nowrap}.approved,.complete{color:#155844;background:#e1f3ea}.pending{color:#765310;background:#fff1d3}.returned{color:#8d3030;background:#fde9e9}.empty{color:#506476;margin:15px 0 0}.run-controls{justify-content:flex-start;margin:12px 0}.run-controls select{border:1px solid #a9bdc6;background:#fff;border-radius:7px;padding:6px}.feedback{min-height:24px;color:var(--accent);font-weight:600;margin:0 0 12px}.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.values div{background:#f2f7f7;border-radius:8px;padding:12px}.values strong{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.feedback:empty{display:none}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{padding:12px}.brand{margin:0 0 8px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.tiles,.modules{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding-top:24px}}
+@media(max-width:480px){.modules,.values{grid-template-columns:1fr}.tile,.panel{padding:13px}.top{padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand"><span class="mark">TAC</span><span>Reporting<br>Platform</span></div>
+<nav class="nav" aria-label="Workspace">
+<button data-view="Overview">Overview</button><button data-view="Actuarial">Actuarial</button><button data-view="Finance">Finance</button><button data-view="Approvals">Approvals</button><button data-view="Run history">Run history</button>
+</nav>
+</aside>
+<div class="workspace">
+<header class="top"><strong id="location">Overview</strong><span class="tag">Demo · Synthetic data</span></header>
+<main class="main"><p class="feedback" id="feedback" role="status"></p><div id="content"></div></main>
+</div>
+</div>
+<script>
+const modules = {
+  A2: {name:'Asset control', group:'Actuarial', description:'Review sample asset balances against the reporting control totals.'},
+  A6: {name:'Consolidation', group:'Actuarial', description:'Review sample actuarial results across portfolios.'},
+  A10: {name:'IBNR valuation', group:'Actuarial', description:'Explore a sample incurred-but-not-reported valuation.'},
+  F2A: {name:'Accrual review', group:'Finance', description:'Review sample period-end expense accruals.'},
+  F2B: {name:'Invoice matching', group:'Finance', description:'Review a sample invoice batch and its exceptions.'},
+  F6: {name:'Journal preview', group:'Finance', description:'Preview sample journal results before approval.'}
+};
+const runs = [
+  {id:'DEMO-103', module:'F2B', period:'March 2026', status:'Pending review', records:64, exceptions:3},
+  {id:'DEMO-102', module:'A2', period:'March 2026', status:'Approved', records:128, exceptions:0},
+  {id:'DEMO-101', module:'F6', period:'February 2026', status:'Approved', records:42, exceptions:1}
+];
+let view = 'Overview';
+let selected = null;
+const content = document.querySelector('#content');
+const feedback = document.querySelector('#feedback');
+
+function statusMarkup(status) {
+  const tone = {'Approved':'approved','Pending review':'pending','Returned':'returned'}[status];
+  return '<span class="status '+tone+'">'+status+'</span>';
+}
+
+function runRows(items) {
+  if (!items.length) return '<p class="empty">There are no runs waiting for review.</p>';
+  return '<div class="scroll"><table><thead><tr><th scope="col">Run</th><th scope="col">Module</th><th scope="col">Period</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead><tbody>'+
+    items.map(run => '<tr><td>'+run.id+'</td><td>'+run.module+' · '+modules[run.module].name+'</td><td>'+run.period+'</td><td>'+statusMarkup(run.status)+'</td><td><button class="secondary" data-run="'+run.id+'" aria-label="Open '+run.id+'">Open</button></td></tr>').join('')+
+    '</tbody></table></div>';
+}
+
+function details(run) {
+  return '<section id="run-details" class="panel" tabindex="-1"><div class="panel-title"><h2>'+run.id+' · '+modules[run.module].name+'</h2>'+statusMarkup(run.status)+'</div>'+
+    '<div class="values"><div><span class="meta">Reporting period</span><strong>'+run.period+'</strong></div><div><span class="meta">Sample records</span><strong>'+run.records+'</strong></div><div><span class="meta">Exceptions</span><strong>'+run.exceptions+'</strong></div></div>'+
+    (run.status==='Pending review' ? '<p class="meta">Record a simulated decision for this run.</p><div class="actions"><button class="primary" data-decision="Approved">Approve sample run</button><button class="secondary" data-decision="Returned">Return for review</button></div>' : '')+'</section>';
+}
+
+function render() {
+  document.querySelector('#location').textContent = view;
+  document.querySelectorAll('.nav button').forEach(button => {
+    if (button.dataset.view===view) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  const pending = runs.filter(run => run.status==='Pending review');
+  let body = '';
+  if (view==='Overview') {
+    body = '<h1>Reporting overview</h1><p class="sub">Explore simulated actuarial and finance workflows. Changes reset when you reload.</p>'+
+      '<div class="tiles"><div class="tile"><span class="meta">Sample runs</span><strong>'+runs.length+'</strong></div><div class="tile"><span class="meta">Pending review</span><strong>'+pending.length+'</strong></div><div class="tile"><span class="meta">Approved</span><strong>'+runs.filter(run=>run.status==='Approved').length+'</strong></div></div>'+
+      '<section class="panel"><div class="panel-title"><h2>Recent runs</h2><button class="secondary" data-view="Run history">View history</button></div>'+runRows(runs.slice(0,4))+'</section>';
+  } else if (view==='Actuarial' || view==='Finance') {
+    body = '<h1>'+view+'</h1><p class="sub">Choose a reporting period and simulate a workflow run.</p>'+
+      '<div class="panel run-controls"><label for="period">Reporting period</label><select id="period"><option>March 2026</option><option>February 2026</option><option>January 2026</option></select></div>'+
+      '<div class="modules">'+Object.entries(modules).filter(([,module])=>module.group===view).map(([code,module])=>
+      '<section class="module"><span class="meta">'+code+'</span><h3>'+module.name+'</h3><p class="meta">'+module.description+'</p><button class="primary" data-module="'+code+'" aria-label="Simulate '+module.name+'">Simulate run</button></section>').join('')+'</div>';
+  } else {
+    body = '<h1>'+view+'</h1><p class="sub">'+(view==='Approvals'?'Review pending demo runs and record a simulated decision.':'View sample runs and runs created during this visit.')+'</p>'+
+      '<section class="panel"><h2>'+(view==='Approvals'?'Pending review':'All runs')+'</h2>'+runRows(view==='Approvals'?pending:runs)+'</section>';
+  }
+  const run = runs.find(item => item.id===selected);
+  content.innerHTML = body + (run ? details(run) : '');
+}
+
+function focusDetails() {
+  document.querySelector('#run-details')?.focus();
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const {view: next, module, run, decision} = button.dataset;
+  feedback.textContent = '';
+  if (next) {
+    view = next;
+    selected = null;
+    render();
+    const heading = content.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus();
+  } else if (module) {
+    selected = 'DEMO-'+(101+runs.length);
+    runs.unshift({id:selected,module,period:document.querySelector('#period').value,status:'Pending review',records:48+runs.length*5,exceptions:2});
+    view = 'Run history';
+    feedback.textContent = selected+' is ready for review.';
+    render();
+    focusDetails();
+  } else if (run) {
+    selected = run;
+    render();
+    focusDetails();
+  } else if (decision) {
+    const item = runs.find(run => run.id===selected);
+    item.status = decision;
+    feedback.textContent = item.id+' · '+decision;
+    render();
+    focusDetails();
+  }
+});
+render();
+</script>
+</body>
+</html>
